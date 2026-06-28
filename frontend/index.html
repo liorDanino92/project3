@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>הסל החכם · השוואת סל פירות וירקות</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- ===== Top App Bar ===== -->
+  <header class="appbar">
+    <div class="container appbar__inner">
+      <div class="brand">
+        <img src="./css/sal.png" alt="לוגו הסל החכם" class="brand__logo">
+        <div class="brand__text">
+          <span class="brand__title">הסל החכם</span>
+          <span class="brand__sub">פירות וירקות · השוואה חכמה בין חנויות</span>
+        </div>
+      </div>
+
+      <nav class="topnav" aria-label="תפריט ראשי">
+        <button class="navlink is-active" data-screen="basket" type="button">בניית סל</button>
+        <button class="navlink" data-screen="results" type="button">תוצאות</button>
+        <button class="navlink" data-screen="about" type="button">איך זה עובד</button>
+        <button class="navlink" data-screen="tips" type="button">טוב לדעת</button>
+        <button class="navlink" data-screen="saved" type="button">הסלים שלי</button>
+        <button class="navlink" data-screen="auth-login" type="button">התחברות</button>
+      </nav>
+
+      <button class="cartbtn" data-screen="basket" type="button" aria-label="מעבר לבניית סל">
+        <span class="cartbtn__icon">🛒</span>
+        <span>סל</span>
+        <span id="navCartCount" class="cartbtn__count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== Hero strip (decorative) ===== -->
+  <div class="hero">
+    <div class="container hero__inner">
+      <h1 class="hero__title">השוואה חכמה של סל ירקות ופירות</h1>
+      <p class="hero__sub">בנה סל, בחר העדפה וקבל המלצה על החנות המתאימה לך — לפי מחיר, איכות וכיסוי סל.</p>
+    </div>
+  </div>
+
+  <main class="container container--wide">
+
+    <!-- ===== Screen A: Basket ===== -->
+    <section id="screen-basket" class="screen">
+      <div class="screen__header">
+        <h2>שלב 1 · בניית סל</h2>
+        <p class="muted">חפש מוצר, בחר כמות והוסף לסל שלך. סמן ✓ "קריטי" כדי לסנן חנויות שאין בהן מוצר חשוב.</p>
+      </div>
+
+      <div class="layout-split">
+        <!-- Left: product picker + AI assistant -->
+        <div class="stack">
+          <div class="card card--pad">
+            <h3 class="card__title">בחירת מוצר</h3>
+
+            <div class="grid grid--2">
+              <div class="field">
+                <label for="productSearch">חיפוש מוצר</label>
+                <input id="productSearch" type="text" placeholder="למשל: עגבניות, בננה, חסה" />
+              </div>
+              <div class="field">
+                <label for="categorySelect">קטגוריה</label>
+                <select id="categorySelect">
+                  <option value="הכל">הכל</option>
+                  <option value="ירקות">ירקות</option>
+                  <option value="פירות">פירות</option>
+                  <option value="ירק">ירק</option>
+                  <option value="מיוחדים">מיוחדים</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid--3">
+              <div class="field">
+                <label for="productSelect">מוצר</label>
+                <select id="productSelect"></select>
+              </div>
+              <div class="field">
+                <label for="qtyInput">כמות</label>
+                <input id="qtyInput" type="number" min="0.1" step="0.1" value="1" />
+                <small class="hint">ק״ג או יחידה לפי המוצר</small>
+              </div>
+              <div class="field field--action">
+                <label>&nbsp;</label>
+                <button id="addBtn" class="btn primary btn--block">+ הוסף לסל</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI helper -->
+          <div class="card card--pad ai-card">
+            <div class="ai-card__head">
+              <span class="ai-card__icon">🤖</span>
+              <div>
+                <h3 class="card__title" style="margin:0;">עוזר הסל החכם</h3>
+                <small class="muted">תאר במילים מה אתה צריך ונציע לך מוצרים. (גרסה ראשונית · ללא AI חיצוני)</small>
+              </div>
+            </div>
+            <div class="field" style="margin-top:10px;">
+              <input id="aiInput" type="text" placeholder="לדוגמה: סל לסלט, סל לפירות לילדים, סל זול לשבוע" />
+            </div>
+            <div class="actions">
+              <button id="aiBtn" class="btn primary" type="button">קבל הצעות</button>
+              <button id="aiClearBtn" class="btn ghost" type="button">נקה</button>
+            </div>
+            <div id="aiSuggestions" class="ai-suggestions"></div>
+          </div>
+        </div>
+
+        <!-- Right: basket -->
+        <div class="card card--pad">
+          <div class="card__head-row">
+            <h3 class="card__title">הסל שלך</h3>
+            <span id="basketCounter" class="chip">0 פריטים</span>
+          </div>
+
+          <div id="basketEmpty" class="empty">
+            <img src="./css/empty-cart.png" alt="עגלה ריקה" class="empty__image">
+            <p>הסל ריק. הוסף מוצרים כדי להמשיך להשוואה.</p>
+          </div>
+
+          <div class="tableWrap">
+            <table id="basketTable" class="table table--clean" aria-label="טבלת סל">
+              <thead>
+                <tr>
+                  <th>מוצר</th>
+                  <th>כמות</th>
+                  <th>יחידה</th>
+                  <th title="חובה שיהיה בחנות. אם חסר — החנות לא תוצג">קריטי</th>
+                  <th>פעולות</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+
+          <div class="actions actions--end">
+            <button id="toPrefsBtn" class="btn primary" disabled>המשך להשוואה ←</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen B: Preferences ===== -->
+    <section id="screen-prefs" class="screen hidden">
+      <div class="screen__header">
+        <h2>שלב 2 · העדפות</h2>
+        <p class="muted">בחר עיר וסוג ההמלצה שמתאימה לך.</p>
+      </div>
+
+      <div class="card card--pad card--narrow">
+        <div class="field">
+          <label for="cityInput">ישוב / עיר</label>
+          <input id="cityInput" type="text" placeholder="למשל: תל אביב, חיפה" />
+          <small class="hint">נשתמש בזה כדי לסנן חנויות שמשלחות לאזור שלך.</small>
+        </div>
+
+        <div class="field">
+          <label>סוג המלצה</label>
+          <div class="radioGroup">
+            <label class="radio-card">
+              <input type="radio" name="mode" value="cheapest" checked />
+              <div>
+                <b>הכי זול</b>
+                <span class="muted">המחיר הכולל הנמוך ביותר</span>
+              </div>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="mode" value="bestValue" />
+              <div>
+                <b>הכי משתלם</b>
+                <span class="muted">מחיר + איכות + כיסוי סל</span>
+              </div>
+            </label>
+          </div>
+          <small class="hint">איכות מדורגת: פרימיום / מובחר / מוזל.</small>
+        </div>
+
+        <div class="actions actions--between">
+          <button id="backToBasketBtn" class="btn ghost">→ חזרה לעריכת סל</button>
+          <button id="calcBtn" class="btn primary">חשב תוצאות ←</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen C: Results ===== -->
+    <section id="screen-results" class="screen hidden">
+      <div class="screen__header">
+        <h2>שלב 3 · תוצאות השוואה</h2>
+        <p class="muted">סקירה השוואתית של כל חנות לפי הסל וההעדפות שלך.</p>
+      </div>
+
+      <!-- Critical warning area -->
+      <div id="criticalWarning" class="warning-card hidden"></div>
+
+      <!-- Top summary / recommendation card -->
+      <div id="resultsSummary" class="summary-card"></div>
+
+      <!-- Store cards grid -->
+      <div id="storeCards" class="store-grid"></div>
+
+      <!-- Selected store detail panel -->
+      <div id="storeDetailPanel" class="store-detail hidden"></div>
+
+      <!-- Optional compact table below -->
+      <details class="details details--card">
+        <summary>הצג טבלה מפורטת</summary>
+        <div class="tableWrap">
+          <table id="resultsTable" class="table table--clean" aria-label="טבלת תוצאות">
+            <thead>
+              <tr>
+                <th>חנות</th>
+                <th>איכות</th>
+                <th>כיסוי סל</th>
+                <th>מחיר פריטים</th>
+                <th>ממוצע לפריט</th>
+                <th>משלוח</th>
+                <th>מינימום</th>
+                <th>סה״כ</th>
+                <th>סטטוס</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="actions actions--between">
+        <button id="backToPrefsBtn" class="btn ghost">→ חזרה להעדפות</button>
+        <button id="backToBasketBtn2" class="btn">חזרה לעריכת סל</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen D: About ===== -->
+    <section id="screen-about" class="screen hidden">
+      <div class="screen__header">
+        <h2>איך זה עובד</h2>
+        <p class="muted">מערכת תומכת החלטה (DSS) להשוואת סל פירות וירקות בין חנויות אונליין — ללא רכישה בפועל.</p>
+      </div>
+
+      <div class="layout-split">
+        <div class="card card--pad">
+          <h3 class="card__title">השלבים במערכת</h3>
+          <ul class="bullets">
+            <li><b>1. בניית סל</b> — בחר מוצרים, כמות וסמן פריטים כ"קריטיים" אם חובה שיהיו בחנות.</li>
+            <li><b>2. העדפות</b> — הזן עיר וסוג המלצה (הכי זול / הכי משתלם).</li>
+            <li><b>3. השוואה</b> — מציגים כרטיס לכל חנות עם כיסוי, מחיר, משלוח ומינימום.</li>
+            <li><b>4. פרטי חנות</b> — לחיצה על כרטיס פותחת פירוט מלא כולל מוצרים חסרים.</li>
+            <li><b>5. סלים שמורים והתחברות</b> — אפשר לשמור סל לשימוש חוזר.</li>
+          </ul>
+        </div>
+        <div class="card card--pad">
+          <h3 class="card__title">מה נלקח בחשבון</h3>
+          <ul class="bullets">
+            <li><b>כיסוי סל</b> — כמה פריטים מהסל קיימים בחנות.</li>
+            <li><b>מוצרים חסרים</b> — מוצגים בכרטיס החנות וברירת מחדל בפירוט.</li>
+            <li><b>מינימום הזמנה</b> — חנות שלא עומדת במינימום מסומנת.</li>
+            <li><b>עלות משלוח</b> — מתווספת לסיכום הסופי.</li>
+            <li><b>פריטים קריטיים</b> — חנות שחסר בה פריט קריטי תסונן מהתוצאות.</li>
+            <li><b>איכות חנות</b> — פרימיום / מובחר / מוזל. משפיע במצב "הכי משתלם".</li>
+          </ul>
+          <div class="note">
+            <p><b>שים לב:</b> זוהי מערכת תומכת החלטה (DSS). אין כאן רכישה בפועל — רק המלצה השוואתית.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" id="aboutBackBtn" type="button">→ חזרה לבניית סל</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen Tips: טוב לדעת ===== -->
+    <section id="screen-tips" class="screen hidden">
+      <div class="screen__header">
+        <h2>טוב לדעת 🍎🥒</h2>
+        <p class="muted">קצת מידע שימושי על פירות וירקות — עונתיות, טיפים לבחירה ואחסון.</p>
+      </div>
+
+      <div class="tips-grid">
+        <div class="tip-card tip-card--season">
+          <div class="tip-card__icon">🌞</div>
+          <h3>בשיא העונה</h3>
+          <p>עגבניות, מלפפונים, אבטיח, אפרסקים, תות שדה (אביב), אבוקדו (חורף).</p>
+        </div>
+        <div class="tip-card tip-card--season">
+          <div class="tip-card__icon">🌱</div>
+          <h3>בתחילת עונה</h3>
+          <p>פלפלים צבעוניים, תירס, ענבים, רימונים בסוף קיץ.</p>
+        </div>
+        <div class="tip-card tip-card--season">
+          <div class="tip-card__icon">🍂</div>
+          <h3>לקראת סוף עונה</h3>
+          <p>תפוז וקלמנטינות בסוף חורף, מלון בסוף קיץ — לקנות מהר ובאיכות גבוהה.</p>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-card__icon">🍅</div>
+          <h3>עגבנייה</h3>
+          <p>עשירה בליקופן — נוגד חמצון חזק. בחרו עגבניות מוצקות, ריחניות, עם גבעול ירוק.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card__icon">🥑</div>
+          <h3>אבוקדו</h3>
+          <p>שומנים בריאים ופוטסיום. בשל כשהוא נכנע מעט בלחיצה. שמרו בקירור רק אחרי שהבשיל.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card__icon">🍌</div>
+          <h3>בננה</h3>
+          <p>אנרגיה זמינה, אשלגן וויטמין B6. אל תשמרו במקרר לפני הבשלה — הקליפה תשחיר.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card__icon">🥬</div>
+          <h3>עלים ירוקים</h3>
+          <p>חסה, פטרוזיליה, כוסברה — שטיפה טובה, ייבוש עדין ושמירה במגבת בד במקרר.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card__icon">🥒</div>
+          <h3>מלפפון</h3>
+          <p>בחרו מלפפונים קשים, ירוקים אחידים. שמרו במקרר בשקית מאווררת — לא צמודים לעגבניות.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card__icon">🍓</div>
+          <h3>תות שדה</h3>
+          <p>ויטמין C גבוה. אל תשטפו לפני האחסון — שטיפה רק לפני האכילה כדי שלא יירקבו.</p>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn ghost" data-screen="basket" id="tipsBackBtn" type="button">→ חזרה לבניית סל</button>
+      </div>
+    </section>
+
+    <!-- ===== Screen E: Saved ===== -->
+    <section id="screen-saved" class="screen hidden">
+      <div class="screen__header">
+        <h2>הסלים שלי</h2>
+        <p class="muted">שמור ושחזר את הסל הנוכחי בכל זמן.</p>
+      </div>
+
+      <div class="card card--pad card--narrow">
+        <div class="actions">
+          <button class="btn primary" id="saveBasketBtn" type="button">💾 שמור סל נוכחי</button>
+          <button class="btn" id="loadBasketBtn" type="button">📂 טען סל שמור</button>
+          <button class="btn danger" id="clearSavedBtn" type="button">🗑️ מחק סל שמור</button>
+        </div>
+        <p id="savedStatus" class="muted" style="margin-top:12px;"></p>
+        <div class="actions" style="margin-top:16px;">
+          <button class="btn ghost" id="savedBackBtn" type="button">→ חזרה לבניית סל</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Screen Auth (register/profile) ===== -->
+    <section id="screen-auth" class="screen hidden">
+      <div class="screen__header">
+        <h2 id="authTitle">הרשמה</h2>
+        <p class="muted">הפרטים נשמרים מקומית בדפדפן בלבד.</p>
+      </div>
+
+      <div class="card card--pad card--narrow">
+        <div class="grid grid--2">
+          <div class="field">
+            <label for="authEmail">אימייל</label>
+            <input id="authEmail" type="email" placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label for="authPassword">סיסמה</label>
+            <input id="authPassword" type="password" placeholder="בחר סיסמה" />
+          </div>
+          <div class="field">
+            <label for="authPhone">טלפון</label>
+            <input id="authPhone" type="tel" placeholder="050-0000000" />
+          </div>
+          <div class="field">
+            <label for="authName">שם מלא</label>
+            <input id="authName" type="text" placeholder="ישראל ישראלי" />
+          </div>
+          <div class="field">
+            <label for="authCity">עיר / ישוב</label>
+            <input id="authCity" type="text" placeholder="למשל: תל אביב" />
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="authSaveBtn" class="btn primary" type="button">שמור והתחבר</button>
+          <button id="authLogoutBtn" class="btn danger" type="button">התנתק</button>
+          <button id="authBackBtn" class="btn ghost" type="button">חזרה</button>
+        </div>
+        <p id="authStatus" class="muted" style="margin-top:12px;"></p>
+      </div>
+    </section>
+
+    <!-- ===== Screen Auth Login ===== -->
+    <section id="screen-auth-login" class="screen hidden">
+      <div class="screen__header">
+        <h2>התחברות</h2>
+        <p class="muted">היכנס כדי לטעון את הפרטים שלך.</p>
+      </div>
+
+      <div class="card card--pad card--narrow auth-box">
+        <div class="field">
+          <label for="loginEmail">אימייל</label>
+          <input id="loginEmail" type="email" placeholder="name@example.com" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">סיסמה</label>
+          <input id="loginPassword" type="password" placeholder="הזן סיסמה" />
+        </div>
+        <label class="rememberRow">
+          <input id="rememberMe" type="checkbox" />
+          זכור אותי
+        </label>
+        <div class="actions">
+          <button id="loginBtn" class="btn primary" type="button">התחברות</button>
+          <button id="goToRegisterBtn" class="btn ghost" type="button">להרשמה</button>
+        </div>
+        <p id="loginStatus" class="muted"></p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container muted">© הסל החכם · פרויקט גמר אקדמי · מערכת תומכת החלטה (DSS)</div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
